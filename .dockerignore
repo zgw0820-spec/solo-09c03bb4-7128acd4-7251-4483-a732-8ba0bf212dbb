@@ -1,0 +1,8 @@
+/*.pyc
+__pycache__/
+.venv/
+.pytest_cache/
+data/
+samples/dist/
+samples/.work-*/
+*.tmp

@@ -1,0 +1,24 @@
+services:
+  pypilab:
+    build: .
+    image: pypilab:local
+    container_name: pypilab
+    restart: unless-stopped
+    ports:
+      - "${PYPILAB_PORT:-8080}:8080"
+    environment:
+      PYPILAB_DATA_DIR: /data
+      # Optional shared secret for /api/* writes. Leave empty to disable auth.
+      PYPILAB_TOKEN: "${PYPILAB_TOKEN:-}"
+      PYPILAB_MAX_UPLOAD_BYTES: "${PYPILAB_MAX_UPLOAD_BYTES:-536870912}"
+    volumes:
+      - pypilab-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  pypilab-data:

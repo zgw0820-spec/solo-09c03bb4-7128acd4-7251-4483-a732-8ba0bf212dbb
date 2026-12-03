@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "demo-pkg"
+version = "1.0.0"
+description = "Sample package used to smoke-test the intranet Simple index"
+requires-python = ">=3.8"
+
+[tool.setuptools]
+packages = ["demo_pkg"]
