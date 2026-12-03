@@ -1,17 +1,43 @@
 services:
-  pypilab:
+  pypilab-a:
     build: .
     image: pypilab:local
-    container_name: pypilab
+    container_name: pypilab-a
     restart: unless-stopped
     ports:
-      - "${PYPILAB_PORT:-8080}:8080"
+      # Worker A: http://127.0.0.1:8080
+      - "${PYPILAB_PORT_A:-8080}:8080"
     environment:
       PYPILAB_DATA_DIR: /data
       # Optional shared secret for /api/* writes. Leave empty to disable auth.
       PYPILAB_TOKEN: "${PYPILAB_TOKEN:-}"
       PYPILAB_MAX_UPLOAD_BYTES: "${PYPILAB_MAX_UPLOAD_BYTES:-536870912}"
     volumes:
+      - pypilab-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  pypilab-b:
+    image: pypilab:local
+    container_name: pypilab-b
+    restart: unless-stopped
+    depends_on:
+      pypilab-a:
+        condition: service_started
+    ports:
+      # Worker B: http://127.0.0.1:8081 — same code paths, separate process.
+      - "${PYPILAB_PORT_B:-8081}:8080"
+    environment:
+      PYPILAB_DATA_DIR: /data
+      PYPILAB_TOKEN: "${PYPILAB_TOKEN:-}"
+      PYPILAB_MAX_UPLOAD_BYTES: "${PYPILAB_MAX_UPLOAD_BYTES:-536870912}"
+    volumes:
+      # Both workers mount the SAME named volume: shared state.json, blobs/
+      # and the flock anchor at /data/locks/store.lock.
       - pypilab-data:/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
